@@ -8,6 +8,7 @@ export default function IntroAnimation() {
   const [mounted, setMounted] = useState(false)
   const [loadingProgress, setLoadingProgress] = useState(0)
   const [currentPhase, setCurrentPhase] = useState(0)
+  const [windowSize, setWindowSize] = useState({ width: 1200, height: 800 })
 
   const phases = [
     { text: "INITIALIZING NINJA POWERS...", emoji: "🥷" },
@@ -19,6 +20,22 @@ export default function IntroAnimation() {
 
   useEffect(() => {
     setMounted(true)
+
+    // Set window size safely
+    if (typeof window !== "undefined") {
+      setWindowSize({ width: window.innerWidth, height: window.innerHeight })
+
+      const handleResize = () => {
+        setWindowSize({ width: window.innerWidth, height: window.innerHeight })
+      }
+
+      window.addEventListener("resize", handleResize)
+      return () => window.removeEventListener("resize", handleResize)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!mounted) return
 
     // Simulate loading progress
     const interval = setInterval(() => {
@@ -46,9 +63,17 @@ export default function IntroAnimation() {
       clearInterval(interval)
       clearInterval(phaseInterval)
     }
-  }, [])
+  }, [mounted, phases.length])
 
   const isDark = mounted ? theme === "dark" : true
+
+  if (!mounted) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-comic-yellow via-white to-comic-yellow">
+        <div className="text-9xl">🥷</div>
+      </div>
+    )
+  }
 
   return (
     <motion.div
@@ -67,11 +92,11 @@ export default function IntroAnimation() {
           className="absolute text-6xl opacity-20"
           initial={{
             x: -100,
-            y: Math.random() * window.innerHeight,
+            y: Math.random() * windowSize.height,
             rotate: 0,
           }}
           animate={{
-            x: window.innerWidth + 100,
+            x: windowSize.width + 100,
             rotate: 360,
           }}
           transition={{
